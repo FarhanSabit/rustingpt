@@ -1,0 +1,15 @@
+[package]
+name = "myapp_axum_hardened"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+axum = { version = "0.7", features = ["headers","json"] }
+tokio = { version = "1", features = ["macros","rt-multi-thread"] }
+serde = { version = "1.0", features = ["derive"] }
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls","postgres","uuid","chrono"] }
+redis = { version = "0.25", features = ["tokio-comp"] }
+jsonwebtoken = "8.3"
+tracing = "0.1"
+utoipa = { version = "3", features = ["axum_extras"] }
+utoipa-swagger-ui = "3"
+dotenvy = "0.15"

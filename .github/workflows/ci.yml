@@ -1,0 +1,23 @@
+    name: CI
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-rust@v2
+        with:
+          rust-version: stable
+      - name: Install SQLx CLI
+        run: cargo install sqlx-cli --no-default-features --features postgres || true
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Lint
+        run: cargo clippy --all-targets --all-features -- -D warnings
+      - name: Test
+        run: cargo test --all
+      - name: SQLx Prepare
+        run: sqlx prepare -- --check
