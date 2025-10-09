@@ -1,0 +1,162 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_USER: postgres, POSTGRES_DB: myapp }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd="pg_isready -U postgres" --health-interval=5s --health-timeout=5s --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: sudo apt-get update && sudo apt-get install -y libssl-dev
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets --all-features -- -D warnings
+      - run: cargo test --workspace
+      - run: cargo sqlx prepare --workspace
+      - run: cargo build --workspace --release
+      - uses: actions/upload-artifact@v3
+        with:
+          name: rustapp-release
+          path: target/release/rustapp
+          retention-days: 1
+      - uses: actions/upload-artifact@v3
+        with:
+          name: sqlx-data.json
+          path: target/release/sqlx-data.json
+          retention-days: 1
+      - uses: actions/upload-artifact@v3
+        with:
+          name: coverage-report
+          path: target/coverage/
+          retention-days: 1
+      - uses: actions/upload-artifact@v3
+        with:
+          name: test-logs
+          path: target/test-logs/
+          retention-days: 1
+      - uses: actions/upload-artifact@v3
+        with:
+          name: clippy-logs
+          path: target/clippy-logs/
+          retention-days: 1
+      - uses: actions/upload-artifact@v3
+        with:
+          name: fmt-logs
+          path: target/fmt-logs/
+          retention-days: 1
+      - uses: actions/upload-artifact@v3
+        with:
+          name: build-logs
+          path: target/build-logs/
+          retention-days: 1
+      - uses: actions/upload-artifact@v3
+        with:
+          name: sqlx-logs
+          path: target/sqlx-logs/
+          retention-days: 1
+      - uses: actions/upload-artifact@v3
+        with:
+          name: cargo-tarpaulin-logs
+          path: target/cargo-tarpaulin-logs/
+          retention-days: 1
+      - uses: actions/upload-artifact@v3
+        with:
+          name: cargo-audit-logs
+          path: target/cargo-audit-logs/
+          retention-days: 1
+      - run: cargo install cargo-tarpaulin
+      - run: cargo tarpaulin --workspace --out Xml
+      - run: bash <(curl -s https://codecov.io/bash) -t ${{ secrets.CODECOV_TOKEN }} -f target/tarpaulin-report.xml || echo "Codecov did not collect coverage reports"
+      - run: cargo install cargo-audit
+      - run: cargo audit | tee target/cargo-audit-logs/cargo-audit.log
+      - run: cargo install sqlx-cli --no-default-features --features rustls,postgres
+      - run: sqlx database create
+      - run: sqlx migrate run
+      - run: sqlx prepare -- --print > target/sqlx-logs/sqlx-prepare.log
+      - run: mkdir -p target/fmt-logs target/clippy-logs target/test-logs target/build-logs target/sqlx-logs target/cargo-tarpaulin-logs target/cargo-audit-logs
+        # End of file RustApp_CTO/ci.yaml
+      - run: |
+          {
+            cargo fmt --all -- --check
+          } 2> target/fmt-logs/cargo-fmt.log
+      - run: |
+          {
+            cargo clippy --all-targets --all-features -- -D warnings
+          } 2> target/clippy-logs/cargo-clippy.log
+      - run: |
+          {
+            cargo test --workspace
+          } 2> target/test-logs/cargo-test.log
+      - run: |
+          {
+            cargo build --workspace --release
+          } 2> target/build-logs/cargo-build.log
+      - run: |
+          {
+            cargo sqlx prepare --workspace
+          } 2> target/sqlx-logs/cargo-sqlx-prepare.log
+      - run: |
+          {
+            cargo tarpaulin --workspace --out Xml
+          } 2> target/cargo-tarpaulin-logs/cargo-tarpaulin.log
+      - run: |
+          {
+            cargo audit
+          } 2> target/cargo-audit-logs/cargo-audit.log
+      - run: mkdir -p target/coverage
+      - run: mv tarpaulin-report.xml target/coverage/
+        # End of file RustApp_CTO/ci.yaml
+      - run: mkdir -p target/test-logs
+      - run: mv cargo-test.log target/test-logs/
+        # End of file RustApp_CTO/ci.yaml
+      - run: mkdir -p target/clippy-logs
+      - run: mv cargo-clippy.log target/clippy-logs/
+        # End of file RustApp_CTO/ci.yaml
+      - run: mkdir -p target/fmt-logs
+      - run: mv cargo-fmt.log target/fmt-logs/
+        # End of file RustApp_CTO/ci.yaml
+      - run: mkdir -p target/build-logs
+      - run: mv cargo-build.log target/build-logs/
+        # End of file RustApp_CTO/ci.yaml
+      - run: mkdir -p target/sqlx-logs
+      - run: mv cargo-sqlx-prepare.log target/sqlx-logs/
+        # End of file RustApp_CTO/ci.yaml
+      - run: mkdir -p target/cargo-tarpaulin-logs
+      - run: mv cargo-tarpaulin.log target/cargo-tarpaulin-logs/
+        # End of file RustApp_CTO/ci.yaml
+      - run: mkdir -p target/cargo-audit-logs
+      - run: mv cargo-audit.log target/cargo-audit-logs/
+        # End of file RustApp_CTO/ci.yaml
+      - run: ls -R target
+        # End of file RustApp_CTO/ci.yaml
+      - run: du -h target
+        # End of file RustApp_CTO/ci.yaml
+      - run: du -h target/* | sort -h
+        # End of file RustApp_CTO/ci.yaml
+      - run: du -h target/*/* | sort -h
+        # End of file RustApp_CTO/ci.yaml
+      - run: du -h target/*/*/* | sort -h
+        # End of file RustApp_CTO/ci.yaml
+      - run: du -h target/*/*/*/* | sort -h
+        # End of file RustApp_CTO/ci.yaml
+      - run: du -h target/*/*/*/*/* | sort -h
+        # End of file RustApp_CTO/ci.yaml
+      - run: du -h target/*/*/*/*/*/* | sort -h
+        # End of file RustApp_CTO/ci.yaml
+      - run: du -h target/*/*/*/*/*/*/* | sort -h
+        # End of file RustApp_CTO/ci.yaml
+      - run: du -h target/*/*/*/*/*/*/*/* | sort -h
+        # End of file RustApp_CTO/ci.yaml
+      - run: du -h target/*/*/*/*/*/*/*/*/* | sort -h
+        # End of file RustApp_CTO/ci.yaml
+      - run: du -h target/*/*/*/*/*/*/*/*/*/* | sort -h
+        # End of file RustApp_CTO/ci.yaml
+      - run: du -h target/*/*/*/*/*/*/*/*/*/*/* | sort -h
+        # End of file RustApp_CTO/ci.yaml
+      - run: du -h target/*/*/*/*/*/*/*/*/*/*/*/* | sort -h
+        # End of file RustApp_CTO/ci.yaml

@@ -1,0 +1,43 @@
+http: { host: "0.0.0.0", port: 8080 }
+db: { url: "postgres://postgres:postgres@localhost:5432/myapp" }
+redis: { url: "redis://127.0.0.1/" }
+security:
+  jwt_alg: "HS256"
+  jwt_secret: "${JWT_SECRET}"
+telemetry:
+  otlp_endpoint: "http://localhost:4317"
+  json_logs: true
+  log_level: "info"
+  log_file: "app.log"
+rate_limit:
+  requests_per_minute: 100
+  burst_size: 20
+  redis_prefix: "rate_limit:"
+  redis_url: "redis://#"
+  redis_timeout_ms: 200
+  redis_max_connections: 5
+  redis_min_connections: 1
+  redis_connection_timeout_sec: 5
+  redis_idle_timeout_sec: 300
+  redis_reap_interval_sec: 60
+  redis_max_lifetime_sec: 3600
+  redis_test_on_check_out: true
+  redis_test_on_check_in: false
+  redis_test_while_idle: true
+  redis_health_check_interval_sec: 60
+  redis_pool_name: "rate_limit_pool"
+  redis_pool_size: 10
+  redis_pool_timeout_sec: 5
+  redis_pool_max_lifetime_sec: 3600
+  redis_pool_idle_timeout_sec: 300
+  redis_pool_reap_interval_sec: 60
+  redis_pool_test_on_check_out: true
+  redis_pool_test_on_check_in: false
+  redis_pool_test_while_idle: true
+  redis_pool_health_check_interval_sec: 60
+  redis_pool_connection_timeout_sec: 5
+  redis_pool_max_connections: 5
+  redis_pool_min_connections: 1
+  redis_pool_prefix: "rate_limit_pool:"
+  redis_pool_url: "redis://#"
+  redis_pool_timeout_ms: 200

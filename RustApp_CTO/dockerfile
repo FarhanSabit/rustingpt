@@ -1,0 +1,33 @@
+FROM rust:1.80 as builder
+WORKDIR /app
+COPY . .
+RUN apt-get update && apt-get install -y pkg-config libssl-dev
+RUN cargo build --release -p http
+
+FROM gcr.io/distroless/cc-debian12
+WORKDIR /app
+COPY --from=builder /app/target/release/http /usr/local/bin/myapp
+COPY migrations/ /app/migrations/
+ENV RUST_LOG=info
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/myapp"]
+
+# spin infra
+docker compose -f docker/docker-compose.dev.yml up -d --build
+# run migrations (if needed)
+docker compose -f docker/docker-compose.dev.yml exec api ./migrate.sh up # inside the container or
+# or from host machine if you have psql client installed and network access
+PGPASSWORD=yourpassword psql -h localhost -U youruser -d yourdb -f ./migrations/init.sql
+# or using diesel CLI if you have it installed
+# cargo install diesel_cli --no-default-features --features postgres
+# diesel migration run --database-url=postgres://youruser:yourpassword@localhost/yourdb --migrations-dir=./migrations migrations
+# run API server
+docker compose -f docker/docker-compose.dev.yml exec api bash # get into the container or
+# or run directly from host machine if you have Rust and dependencies installed and network access
+# cargo run -p http -- --config ./config/dev.yaml --config ./config/dev.yaml --config ./config/dev.yaml # if you want to override config files, otherwise defaults will be used 
+cargo run -p http -- --config ./config/dev.yaml --config ./config/dev.yaml --config ./config/dev.yaml
+# or if using the built binary  
+# hit endpoints
+curl localhost:8080/api/v1/health # Health check endpoint
+# Create a new user
+curl -X POST localhost:8080/api/v1/users -H "Content-Type: application/json" -d '{"username":"testuser","email":"testuser@example.com"}'

@@ -1,0 +1,31 @@
+[package]
+name = "myapp_actix"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+actix-web = "4"
+actix-rt = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls","postgres","uuid","chrono"] }
+uuid = { version = "1", features = ["v4","serde"] }
+redis = { version = "0.25", features = ["tokio-comp"] }
+sha2 = "0.10"
+rand = "0.8"
+jsonwebtoken = "8.3"
+time = "0.3"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+dotenvy = "0.15"
+anyhow = "1.0"
+cookie = "0.17"
+argon2 = "0.4"
+base32 = "0.4"
+totp-rs = "5"
+http = "0.2"
+tower = "0.4"
+tower-http = { version = "0.3", features = ["trace", "request-id"] }
+prometheus = "0.16"
+lazy_static = "1.4"
+hex = "0.4"
